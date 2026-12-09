@@ -64,6 +64,8 @@ button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke
     const page = await crypto.subtle.decrypt({ name: "AES-GCM", iv: sealed.slice(0, 12) }, key, sealed.slice(12));
     const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
     localStorage.setItem("afterslop-key", btoa(String.fromCharCode(...raw)));
+    // Replace the door only once it has finished loading: an open() while it still loads appends the page below the door.
+    if (document.readyState !== "complete") await new Promise((done) => addEventListener("load", done, { once: true }));
     document.open(); document.write(new TextDecoder().decode(page)); document.close();
   }
   const kept = localStorage.getItem("afterslop-key");
